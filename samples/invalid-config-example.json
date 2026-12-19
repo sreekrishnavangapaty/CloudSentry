@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0",
+  "environment": "demo-invalid-upload",
+  "description": "Intentionally invalid example to verify CloudSentry rejects unsupported resource types and wrong field types instead of producing fake findings.",
+  "isDemonstrationData": true,
+  "resources": [
+    {
+      "id": "bad-01",
+      "name": "unsupported-mystery-service",
+      "type": "quantum_storage",
+      "config": {
+        "publicAccess": "yes"
+      }
+    }
+  ]
+}

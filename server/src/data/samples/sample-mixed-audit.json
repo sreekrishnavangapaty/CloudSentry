@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1.0",
+  "environment": "demo-mixed-audit",
+  "description": "Mixed demonstration snapshot showing valid optional field omissions alongside a few targeted findings (unconfigured backup retention and wide database port range).",
+  "isDemonstrationData": true,
+  "resources": [
+    {
+      "id": "stg-logs-01",
+      "name": "demo-app-logs-bucket",
+      "type": "storage_bucket",
+      "region": "us-east-1",
+      "environment": "development",
+      "config": {
+        "publicAccess": false,
+        "encryptionEnabled": true
+      }
+    },
+    {
+      "id": "sg-db-range-01",
+      "name": "demo-legacy-db-sg",
+      "type": "security_group",
+      "region": "us-east-1",
+      "environment": "staging",
+      "config": {
+        "rules": [
+          {
+            "direction": "inbound",
+            "protocol": "tcp",
+            "fromPort": 5400,
+            "toPort": 5500,
+            "cidr": "0.0.0.0/0",
+            "description": "Port range inadvertently covers PostgreSQL port 5432"
+          }
+        ]
+      }
+    },
+    {
+      "id": "db-reporting-01",
+      "name": "demo-reporting-mysql",
+      "type": "database",
+      "region": "us-east-1",
+      "environment": "staging",
+      "config": {
+        "engine": "mysql",
+        "publiclyAccessible": false,
+        "encryptionEnabled": true,
+        "backupRetentionDays": null
+      }
+    },
+    {
+      "id": "iam-ops-01",
+      "name": "demo-ops-storage-policy",
+      "type": "iam_policy",
+      "region": "global",
+      "environment": "staging",
+      "config": {
+        "statements": [
+          {
+            "sid": "ExplicitDenyPublicWrite",
+            "effect": "deny",
+            "actions": ["*"],
+            "resources": ["*"]
+          },
+          {
+            "sid": "AllowLogsRead",
+            "effect": "allow",
+            "actions": ["storage:GetObject"],
+            "resources": ["arn:demo:storage:::demo-app-logs-bucket/*"]
+          }
+        ]
+      }
+    }
+  ]
+}

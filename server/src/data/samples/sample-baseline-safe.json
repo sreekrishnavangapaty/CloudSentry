@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "1.0",
+  "environment": "demo-hardened-baseline",
+  "description": "Demonstration baseline where storage, network, IAM, and database settings follow least-privilege and private-by-default rules.",
+  "isDemonstrationData": true,
+  "resources": [
+    {
+      "id": "stg-private-01",
+      "name": "demo-private-backups-bucket",
+      "type": "storage_bucket",
+      "region": "ap-south-1",
+      "environment": "production",
+      "config": {
+        "publicAccess": false,
+        "encryptionEnabled": true,
+        "versioningEnabled": true,
+        "accessLoggingEnabled": true,
+        "dataClassification": "confidential"
+      }
+    },
+    {
+      "id": "sg-api-01",
+      "name": "demo-api-security-group",
+      "type": "security_group",
+      "region": "ap-south-1",
+      "environment": "production",
+      "config": {
+        "rules": [
+          {
+            "direction": "inbound",
+            "protocol": "tcp",
+            "port": 443,
+            "cidr": "0.0.0.0/0",
+            "description": "Public HTTPS load balancer ingress"
+          },
+          {
+            "direction": "inbound",
+            "protocol": "tcp",
+            "port": 22,
+            "cidr": "10.20.0.0/16",
+            "description": "SSH restricted to internal VPN subnet"
+          },
+          {
+            "direction": "outbound",
+            "protocol": "tcp",
+            "port": 443,
+            "cidr": "10.20.0.0/16",
+            "description": "Scoped internal HTTPS egress"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iam-reader-01",
+      "name": "demo-readonly-reporter-policy",
+      "type": "iam_policy",
+      "region": "global",
+      "environment": "production",
+      "config": {
+        "statements": [
+          {
+            "sid": "AllowReadInvoices",
+            "effect": "allow",
+            "actions": ["storage:GetObject", "storage:ListBucket"],
+            "resources": ["arn:demo:storage:::demo-private-backups-bucket/*"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "db-analytics-01",
+      "name": "demo-analytics-postgres",
+      "type": "database",
+      "region": "ap-south-1",
+      "environment": "production",
+      "config": {
+        "engine": "postgresql",
+        "publiclyAccessible": false,
+        "encryptionEnabled": true,
+        "backupRetentionDays": 14
+      }
+    }
+  ]
+}

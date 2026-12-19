@@ -1,0 +1,26 @@
+{
+  "name": "cloudsentry-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Express + Mongoose REST API and deterministic rule engine for CloudSentry",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test tests/*.test.js",
+    "test:engine": "node --test tests/ruleEngine.test.js",
+    "test:api": "node --test tests/api.test.js",
+    "test:persistence": "node --test tests/persistence.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.9.5",
+    "multer": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "cloudsentry",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CloudSentry — Cloud Configuration Risk Review and Remediation Tracker (MERN stack)",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "start": "npm --prefix server start",
+    "build": "npm --prefix client run build",
+    "test": "npm --prefix server test"
+  }
+}

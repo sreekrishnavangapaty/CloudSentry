@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "1.0",
+  "environment": "demo-ecommerce-staging",
+  "description": "Demonstration snapshot representing a sample e-commerce stack with several intentional misconfigurations and one intentionally public static-assets bucket.",
+  "isDemonstrationData": true,
+  "resources": [
+    {
+      "id": "stg-invoices-01",
+      "name": "demo-customer-invoices-bucket",
+      "type": "storage_bucket",
+      "region": "ap-south-1",
+      "environment": "production",
+      "config": {
+        "publicAccess": true,
+        "encryptionEnabled": false,
+        "versioningEnabled": false,
+        "accessLoggingEnabled": false,
+        "dataClassification": "confidential"
+      }
+    },
+    {
+      "id": "stg-public-assets-02",
+      "name": "demo-marketing-assets-bucket",
+      "type": "storage_bucket",
+      "region": "ap-south-1",
+      "environment": "staging",
+      "config": {
+        "publicAccess": true,
+        "encryptionEnabled": true,
+        "dataClassification": "public"
+      }
+    },
+    {
+      "id": "sg-bastion-01",
+      "name": "demo-app-security-group",
+      "type": "security_group",
+      "region": "ap-south-1",
+      "environment": "staging",
+      "config": {
+        "rules": [
+          {
+            "direction": "inbound",
+            "protocol": "tcp",
+            "port": 443,
+            "cidr": "0.0.0.0/0",
+            "description": "HTTPS web traffic"
+          },
+          {
+            "direction": "inbound",
+            "protocol": "tcp",
+            "port": 22,
+            "cidr": "0.0.0.0/0",
+            "description": "SSH accidentally left open to the internet"
+          },
+          {
+            "direction": "outbound",
+            "protocol": "all",
+            "cidr": "0.0.0.0/0",
+            "description": "Default unrestricted egress rule"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iam-deployer-01",
+      "name": "demo-ci-deployer-policy",
+      "type": "iam_policy",
+      "region": "global",
+      "environment": "production",
+      "config": {
+        "statements": [
+          {
+            "sid": "AllowEverything",
+            "effect": "allow",
+            "actions": ["*"],
+            "resources": ["*"]
+          },
+          {
+            "sid": "AllowStorageService",
+            "effect": "allow",
+            "actions": ["storage:*"],
+            "resources": ["arn:demo:storage:::demo-customer-invoices-bucket/*"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "db-orders-01",
+      "name": "demo-orders-postgres",
+      "type": "database",
+      "region": "ap-south-1",
+      "environment": "production",
+      "config": {
+        "engine": "postgresql",
+        "publiclyAccessible": true,
+        "encryptionEnabled": false,
+        "backupRetentionDays": 0
+      }
+    }
+  ]
+}
